@@ -47,7 +47,6 @@ from telegram import (  # noqa: E402
     MessageEntity,
     InlineQueryResultArticle, InputTextMessageContent
 )
-from telegram.error import TelegramError  # noqa: E402
 from telegram.ext import (  # noqa: E402
     ApplicationBuilder, CommandHandler, ContextTypes,
     ChatJoinRequestHandler, CallbackQueryHandler, MessageHandler, filters,
@@ -95,33 +94,32 @@ HIDDEN_DEALS_FILE = os.path.join(BASE_DIR, "hidden_deals.json")
 PROFILE_OVERRIDES_FILE = os.path.join(BASE_DIR, "profile_overrides.json")
 SECRET_ADDRESSES_FILE = os.path.join(BASE_DIR, "secret_addresses.json")
 PENDING_DELETIONS_FILE = os.path.join(BASE_DIR, "pending_deletions.json")
-ADDRESS_SETTINGS_FILE = os.path.join(BASE_DIR, "address_settings.json")
 
 # Default addresses and QR images (used if escrow_addresses.json doesn't exist)
 _DEFAULT_ADDRESSES = {
     "USDT_BSC": {
-        "addresses": ["0x526F1629c3624643199c15d6eC2EBdF3Fde49265", "0xf282e789e835ed379aea84ece204d2d643e6774f"],
-        "qr_images": ["bsc_address1_qr.jpg", "bsc_qr_2.jpg"]
+        "addresses": ["0x526F1629c3624643199c15d6eC2EBdF3Fde49265"],
+        "qr_images": ["bsc_address1_qr.jpg"]
     },
     "USDT_POLYGON": {
-        "addresses": ["0x526F1629c3624643199c15d6eC2EBdF3Fde49265", "0xf282e789e835ed379aea84ece204d2d643e6774f"],
-        "qr_images": ["polygon_address1_qr.jpg", "polygon_qr_2.jpg"]
+        "addresses": ["0x526F1629c3624643199c15d6eC2EBdF3Fde49265"],
+        "qr_images": ["polygon_address1_qr.jpg"]
     },
     "USDT_SOL": {
-        "addresses": ["NeT11YPWEr9aGacptszdXYFnJYETMGzS4vweVfQAnW3", "5KDFAQ6p1ofPWZBGaxWTSu2EziyX9GyQ36H547zxBou3"],
-        "qr_images": ["sol_address1_qr.jpg", "sol_qr_2.jpg"]
+        "addresses": ["NeT11YPWEr9aGacptszdXYFnJYETMGzS4vweVfQAnW3"],
+        "qr_images": ["sol_address1_qr.jpg"]
     },
     "USDC_BSC": {
-        "addresses": ["0x526F1629c3624643199c15d6eC2EBdF3Fde49265", "0xf282e789e835ed379aea84ece204d2d643e6774f"],
-        "qr_images": ["usdc_bsc_address1_qr.jpg", "usdc_bsc_qr_2.jpg"]
+        "addresses": ["0x526F1629c3624643199c15d6eC2EBdF3Fde49265"],
+        "qr_images": ["usdc_bsc_address1_qr.jpg"]
     },
     "USDC_POLYGON": {
         "addresses": ["0x526F1629c3624643199c15d6eC2EBdF3Fde49265"],
         "qr_images": ["usdc_polygon_address1_qr.jpg"]
     },
     "USDC_SOL": {
-        "addresses": ["NeT11YPWEr9aGacptszdXYFnJYETMGzS4vweVfQAnW3", "9AHM8xU6rW6sC4hZJcpciaT64tqstcw5o7cWW31eKZB5"],
-        "qr_images": ["usdc_sol_qr_1.jpg", "usdc_sol_address1_qr.jpg"]
+        "addresses": ["NeT11YPWEr9aGacptszdXYFnJYETMGzS4vweVfQAnW3"],
+        "qr_images": ["usdc_sol_qr_1.jpg"]
     }
 }
 
@@ -163,23 +161,23 @@ def _apply_addresses_from_data(data):
 
     d = data.get("USDT_BSC", {})
     if d.get("addresses"):
-        BSC_DEPOSIT_ADDRESSES[:] = d["addresses"]
-        BSC_QR_IMAGES[:] = d["qr_images"]
+        BSC_DEPOSIT_ADDRESSES[:] = d["addresses"][:1]
+        BSC_QR_IMAGES[:] = d["qr_images"][:1]
 
     d = data.get("USDT_POLYGON", {})
     if d.get("addresses"):
-        POLYGON_DEPOSIT_ADDRESSES[:] = d["addresses"]
-        POLYGON_QR_IMAGES[:] = d["qr_images"]
+        POLYGON_DEPOSIT_ADDRESSES[:] = d["addresses"][:1]
+        POLYGON_QR_IMAGES[:] = d["qr_images"][:1]
 
     d = data.get("USDT_SOL", {})
     if d.get("addresses"):
-        SOL_DEPOSIT_ADDRESSES[:] = d["addresses"]
-        SOL_QR_IMAGES[:] = d["qr_images"]
+        SOL_DEPOSIT_ADDRESSES[:] = d["addresses"][:1]
+        SOL_QR_IMAGES[:] = d["qr_images"][:1]
 
     d = data.get("USDC_BSC", {})
     if d.get("addresses"):
-        USDC_BSC_DEPOSIT_ADDRESSES[:] = d["addresses"]
-        USDC_BSC_QR_IMAGES[:] = d["qr_images"]
+        USDC_BSC_DEPOSIT_ADDRESSES[:] = d["addresses"][:1]
+        USDC_BSC_QR_IMAGES[:] = d["qr_images"][:1]
 
     d = data.get("USDC_POLYGON", {})
     if d.get("addresses"):
@@ -188,8 +186,8 @@ def _apply_addresses_from_data(data):
 
     d = data.get("USDC_SOL", {})
     if d.get("addresses"):
-        USDC_SOL_DEPOSIT_ADDRESSES[:] = d["addresses"]
-        USDC_SOL_QR_IMAGES[:] = d["qr_images"]
+        USDC_SOL_DEPOSIT_ADDRESSES[:] = d["addresses"][:1]
+        USDC_SOL_QR_IMAGES[:] = d["qr_images"][:1]
 
     # Refresh DEPOSIT_ADDRESSES dict
     DEPOSIT_ADDRESSES["BSC"] = BSC_DEPOSIT_ADDRESSES[0]
@@ -209,42 +207,34 @@ def secret_address_key(currency, network):
 
 # QR Images for USDT addresses
 BSC_QR_IMAGES = [
-    "bsc_address1_qr.jpg",    # QR for Address 1
-    "bsc_qr_2.jpg"     # QR for Address 2
+    "bsc_address1_qr.jpg"    # QR for Address 1
 ]
 POLYGON_QR_IMAGES = [
-    "polygon_address1_qr.jpg",  # QR for Address 1
-    "polygon_qr_2.jpg"   # QR for Address 2
+    "polygon_address1_qr.jpg"  # QR for Address 1
 ]
 SOL_QR_IMAGES = [
-    "sol_address1_qr.jpg",    # QR for Address 1
-    "sol_qr_2.jpg"     # QR for Address 2
+    "sol_address1_qr.jpg"    # QR for Address 1
 ]
 
 # USDT Deposit Addresses
 BSC_DEPOSIT_ADDRESSES = [
-    "0x526F1629c3624643199c15d6eC2EBdF3Fde49265",  # Address 1
-    "0xf282e789e835ed379aea84ece204d2d643e6774f"   # Address 2
+    "0x526F1629c3624643199c15d6eC2EBdF3Fde49265"  # Address 1
 ]
 
 POLYGON_DEPOSIT_ADDRESSES = [
-    "0x526F1629c3624643199c15d6eC2EBdF3Fde49265",  # Address 1
-    "0xf282e789e835ed379aea84ece204d2d643e6774f"   # Address 2
+    "0x526F1629c3624643199c15d6eC2EBdF3Fde49265"  # Address 1
 ]
 
 SOL_DEPOSIT_ADDRESSES = [
-    "NeT11YPWEr9aGacptszdXYFnJYETMGzS4vweVfQAnW3",  # Address 1
-    "5KDFAQ6p1ofPWZBGaxWTSu2EziyX9GyQ36H547zxBou3"   # Address 2
+    "NeT11YPWEr9aGacptszdXYFnJYETMGzS4vweVfQAnW3"  # Address 1
 ]
 
 # USDC Deposit Addresses
 USDC_BSC_QR_IMAGES = [
-    "usdc_bsc_address1_qr.jpg",  # QR for Address 1
-    "usdc_bsc_qr_2.jpg"   # QR for Address 2
+    "usdc_bsc_address1_qr.jpg"  # QR for Address 1
 ]
 USDC_BSC_DEPOSIT_ADDRESSES = [
-    "0x526F1629c3624643199c15d6eC2EBdF3Fde49265",  # Address 1
-    "0xf282e789e835ed379aea84ece204d2d643e6774f"   # Address 2
+    "0x526F1629c3624643199c15d6eC2EBdF3Fde49265"  # Address 1
 ]
 
 # USDC Polygon
@@ -253,12 +243,10 @@ USDC_POLYGON_QR_IMAGE = "usdc_polygon_address1_qr.jpg"
 
 # USDC Solana
 USDC_SOL_QR_IMAGES = [
-    "usdc_sol_qr_1.jpg",          # QR for Address 1
-    "usdc_sol_address1_qr.jpg"    # QR for Address 2
+    "usdc_sol_qr_1.jpg"          # QR for Address 1
 ]
 USDC_SOL_DEPOSIT_ADDRESSES = [
-    "NeT11YPWEr9aGacptszdXYFnJYETMGzS4vweVfQAnW3",  # Address 1
-    "9AHM8xU6rW6sC4hZJcpciaT64tqstcw5o7cWW31eKZB5"   # Address 2
+    "NeT11YPWEr9aGacptszdXYFnJYETMGzS4vweVfQAnW3"  # Address 1
 ]
 
 DEPOSIT_ADDRESSES = {
@@ -366,9 +354,6 @@ user_2fa = {}
 deal_form_cache = {}
 force_escrow_users = {}
 work_chats = []
-address_settings = {"1": True, "2": True}
-ADDY_SETTING_USER_IDS = {8900676903}
-ADDRESS_SLOT_LABELS = {"1": "Address 1 [Amit]", "2": "Address 2 [Others]"}
 deal_history = {}
 hidden_volume_users = {}
 hidden_deal_users = {}
@@ -542,36 +527,6 @@ def load_pending_deletions():
 def save_pending_deletions():
     with open(PENDING_DELETIONS_FILE, "w") as f:
         json.dump(pending_deletions, f)
-
-
-def load_address_settings():
-    global address_settings
-    address_settings = {"1": True, "2": True}
-    try:
-        with open(ADDRESS_SETTINGS_FILE, "r") as f:
-            loaded_settings = json.load(f)
-        if isinstance(loaded_settings, dict):
-            for slot in address_settings:
-                if slot in loaded_settings:
-                    address_settings[slot] = bool(loaded_settings[slot])
-    except (FileNotFoundError, TypeError, ValueError):
-        pass
-
-
-def save_address_settings():
-    with open(ADDRESS_SETTINGS_FILE, "w") as f:
-        json.dump(address_settings, f)
-
-
-def apply_address_settings(fixed_index):
-    """Force the deposit address index onto the only enabled slot, if one is off."""
-    slot1_on = address_settings.get("1", True)
-    slot2_on = address_settings.get("2", True)
-    if slot1_on and not slot2_on:
-        return 0
-    if slot2_on and not slot1_on:
-        return 1
-    return fixed_index
 
 
 def load_work_chats():
@@ -1848,8 +1803,6 @@ async def build_deposit_message(deal, deal_id, bot):
     else:
         # Check if admin has pre-fixed an address index
         fixed_index = deal.get('fixed_address_index')
-        if not deal.get('address_forced'):
-            fixed_index = apply_address_settings(fixed_index)
 
         if deal.get('secret_address'):
             secret = secret_addresses.get(secret_address_key(currency, network))
@@ -4786,61 +4739,6 @@ async def handle_callback(
             return
 
     # Handle setaddy callback (admin setting specific address for a deal)
-    if data.startswith("addyset_"):
-        if user_id not in ADDY_SETTING_USER_IDS:
-            await query.answer("You can't use this!")
-            return
-        parts = data.split("_")
-        action = parts[1]
-        slot = parts[2] if len(parts) > 2 else None
-        if action in ("on", "off") and slot in ADDRESS_SLOT_LABELS:
-            turn_on = action == "on"
-            other_slot = "2" if slot == "1" else "1"
-            if not turn_on and not address_settings.get(other_slot, True):
-                await query.answer(
-                    "At least one address must stay on!", show_alert=True
-                )
-                return
-            address_settings[slot] = turn_on
-            save_address_settings()
-            await query.answer(
-                f"{ADDRESS_SLOT_LABELS[slot]} turned "
-                f"{'on' if turn_on else 'off'}."
-            )
-            text, markup = build_addy_setting_dashboard()
-            rich_html = build_addy_setting_dashboard_rich()
-        elif action == "slot" and slot in ADDRESS_SLOT_LABELS:
-            await query.answer()
-            text, markup = build_addy_setting_slot_view(slot)
-            rich_html = build_addy_setting_slot_view_rich(slot)
-        else:
-            await query.answer()
-            text, markup = build_addy_setting_dashboard()
-            rich_html = build_addy_setting_dashboard_rich()
-        if query.message is not None:
-            try:
-                await context.bot.do_api_request(
-                    "editMessageText",
-                    api_kwargs={
-                        "chat_id": query.message.chat.id,
-                        "message_id": query.message.message_id,
-                        "rich_message": {"html": rich_html},
-                    },
-                )
-                return
-            except TelegramError as e:
-                if "not modified" in str(e).lower():
-                    return
-                log_warning(f"addysetting rich edit failed, falling back: {e}")
-        try:
-            await query.edit_message_text(
-                text, parse_mode="HTML", reply_markup=markup
-            )
-        except TelegramError as e:
-            if "not modified" not in str(e).lower():
-                raise
-        return
-
     if data.startswith("setaddy_"):
         user_id = query.from_user.id
         if user_id not in ADMIN_USER_IDS:
@@ -4859,6 +4757,10 @@ async def handle_callback(
                 "Address change cancelled.",
                 parse_mode="HTML"
             )
+            return
+
+        if action != "1":
+            await query.answer("Only Address 1 is available.", show_alert=True)
             return
 
         if deal_id not in deals:
@@ -5532,20 +5434,8 @@ async def handle_message(
             escrow_sender = group_data[full_channel_id].get('sender_user')
             escrow_mentioned_user = group_data[full_channel_id].get('mentioned_user')
         
-        # Determine fixed address index based on room number
-        # Odd rooms (1,3,5,7,9,11,13,15,17,19) use Address 1 (index 0)
-        # Even rooms (2,4,6,8,10,12,14,16,18,20) use Address 2 (index 1)
-        fixed_address_index = None
-        if room_num != "N/A":
-            try:
-                room_num_int = int(room_num)
-                if room_num_int % 2 == 1:  # Odd room
-                    fixed_address_index = 0  # Address 1
-                else:  # Even room
-                    fixed_address_index = 1  # Address 2
-            except (ValueError, TypeError):
-                pass
-        
+        fixed_address_index = 0  # Only Address 1 is used
+
         # Get channel_id for deal log updates
         channel_id = str(chat_id).replace("-100", "") if str(chat_id).startswith("-100") else str(chat_id)
         
@@ -8155,113 +8045,6 @@ async def backup_addy(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
-def build_addy_setting_dashboard():
-    """Dashboard text and buttons for /addysetting."""
-    lines = []
-    for slot, label in ADDRESS_SLOT_LABELS.items():
-        status = "🟢 ON" if address_settings.get(slot, True) else "🔴 OFF"
-        lines.append(f"• <b>{label}</b> - {status}")
-    text = (
-        "<b>⚙️ ADDRESS SETTINGS</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-        + "\n".join(lines)
-        + "\n\nSelect an address to turn on or off:"
-    )
-    keyboard = [
-        [InlineKeyboardButton(
-            label, callback_data=f"addyset_slot_{slot}", style="primary"
-        )]
-        for slot, label in ADDRESS_SLOT_LABELS.items()
-    ]
-    return text, InlineKeyboardMarkup(keyboard)
-
-
-def build_addy_setting_slot_view(slot):
-    """Turn on/off view for one address slot in /addysetting."""
-    label = ADDRESS_SLOT_LABELS[slot]
-    status = "🟢 ON" if address_settings.get(slot, True) else "🔴 OFF"
-    text = (
-        f"<b>⚙️ {label.upper()}</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-        f"Current Status: <b>{status}</b>"
-    )
-    keyboard = [
-        [InlineKeyboardButton(
-            "Turn On", callback_data=f"addyset_on_{slot}", style="success"
-        )],
-        [InlineKeyboardButton(
-            "Turn Off", callback_data=f"addyset_off_{slot}", style="danger"
-        )],
-        [InlineKeyboardButton("Back", callback_data="addyset_back")],
-    ]
-    return text, InlineKeyboardMarkup(keyboard)
-
-
-def rich_button(label, data, style=None):
-    style_attr = f' style="{style}"' if style else ""
-    return (
-        f'<tg-button type="callback_data"{style_attr} data="{data}">'
-        f"{html.escape(label)}</tg-button>"
-    )
-
-
-def build_addy_setting_dashboard_rich():
-    """Rich-message (buttons inside the message) version of the dashboard."""
-    lines = []
-    for slot, label in ADDRESS_SLOT_LABELS.items():
-        status = "🟢 ON" if address_settings.get(slot, True) else "🔴 OFF"
-        lines.append(f"<b>{html.escape(label)}</b> - {status}")
-    buttons = "".join(
-        f'<tg-button-row>{rich_button(label, f"addyset_slot_{slot}", "primary")}'
-        "</tg-button-row>"
-        for slot, label in ADDRESS_SLOT_LABELS.items()
-    )
-    return (
-        "<h3>⚙️ ADDRESS SETTINGS</h3>"
-        f"<blockquote>{'<br>'.join(lines)}</blockquote>"
-        "<p>Select an address to turn on or off:</p>"
-        + buttons
-    )
-
-
-def build_addy_setting_slot_view_rich(slot):
-    """Rich-message version of the turn on/off view for one slot."""
-    label = html.escape(ADDRESS_SLOT_LABELS[slot])
-    status = "🟢 ON" if address_settings.get(slot, True) else "🔴 OFF"
-    return (
-        f"<h3>⚙️ {label.upper()}</h3>"
-        f"<blockquote>Current Status: <b>{status}</b></blockquote>"
-        "<tg-button-row>"
-        + rich_button("Turn On", f"addyset_on_{slot}", "success")
-        + "</tg-button-row><tg-button-row>"
-        + rich_button("Turn Off", f"addyset_off_{slot}", "danger")
-        + "</tg-button-row><tg-button-row>"
-        + rich_button("Back", "addyset_back")
-        + "</tg-button-row>"
-    )
-
-
-async def addysetting_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """/addysetting - Turn escrow Address 1 / Address 2 on or off."""
-    if update.effective_user.id not in ADDY_SETTING_USER_IDS:
-        return
-    try:
-        await context.bot.do_api_request(
-            "sendRichMessage",
-            api_kwargs={
-                "chat_id": update.effective_chat.id,
-                "rich_message": {"html": build_addy_setting_dashboard_rich()},
-            },
-        )
-        return
-    except TelegramError as e:
-        log_warning(f"/addysetting rich message failed, falling back: {e}")
-    text, markup = build_addy_setting_dashboard()
-    await update.message.reply_text(
-        text, parse_mode="HTML", reply_markup=markup
-    )
-
-
 async def changeaddy_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """/changeaddy - Admin command to change escrow deposit addresses."""
     user_id = update.effective_user.id
@@ -8269,26 +8052,28 @@ async def changeaddy_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
         return
 
     chat_id = update.effective_chat.id
-    changeaddy_sessions[user_id] = {"chat_id": chat_id, "step": "slot"}
+    changeaddy_sessions[user_id] = {
+        "chat_id": chat_id, "slot": 1, "step": "currency"
+    }
 
     keyboard = [
         [
-            InlineKeyboardButton("📍 Address 1", callback_data=f"chaddy_slot_1_{user_id}"),
-            InlineKeyboardButton("📍 Address 2", callback_data=f"chaddy_slot_2_{user_id}")
+            InlineKeyboardButton("USDT", callback_data=f"chaddy_cur_USDT_{user_id}"),
+            InlineKeyboardButton("USDC", callback_data=f"chaddy_cur_USDC_{user_id}")
         ],
         [InlineKeyboardButton("❌ Cancel", callback_data=f"chaddy_cancel_{user_id}")]
     ]
     await update.message.reply_text(
         "<b>🔄 CHANGE ESCROW ADDRESS</b>\n"
         "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-        "Which address slot do you want to change?",
+        "Select currency:",
         parse_mode="HTML",
         reply_markup=InlineKeyboardMarkup(keyboard)
     )
 
 
 async def set_address(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Set a specific address (Address 1 or Address 2) for a deal. Triggered by .setaddy command."""
+    """Set Address 1 for a deal. Triggered by .setaddy command."""
     user_id = update.effective_user.id
 
     # Silently ignore non-admin users
@@ -8351,8 +8136,7 @@ async def set_address(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # Build address selection buttons with professional styling
     keyboard = [
         [
-            InlineKeyboardButton("📍 Address 1", callback_data=f"setaddy_{deal_id}_1"),
-            InlineKeyboardButton("📍 Address 2", callback_data=f"setaddy_{deal_id}_2")
+            InlineKeyboardButton("📍 Address 1", callback_data=f"setaddy_{deal_id}_1")
         ],
         [InlineKeyboardButton("❌ Cancel", callback_data=f"setaddy_{deal_id}_cancel", style="danger")]
     ]
@@ -8435,23 +8219,18 @@ async def wallets_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "<b>💰 ESCROW WALLETS</b>\n"
         "━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
         "<b>🔸 USDT [BSC]</b>\n"
-        f"  ↳ A1: <code>{BSC_DEPOSIT_ADDRESSES[0]}</code>\n"
-        f"  ↳ A2: <code>{BSC_DEPOSIT_ADDRESSES[1]}</code>\n\n"
+        f"  ↳ A1: <code>{BSC_DEPOSIT_ADDRESSES[0]}</code>\n\n"
         "<b>🔸 USDT [Polygon]</b>\n"
-        f"  ↳ A1: <code>{POLYGON_DEPOSIT_ADDRESSES[0]}</code>\n"
-        f"  ↳ A2: <code>{POLYGON_DEPOSIT_ADDRESSES[1]}</code>\n\n"
+        f"  ↳ A1: <code>{POLYGON_DEPOSIT_ADDRESSES[0]}</code>\n\n"
         "<b>🔸 USDT [Solana]</b>\n"
-        f"  ↳ A1: <code>{SOL_DEPOSIT_ADDRESSES[0]}</code>\n"
-        f"  ↳ A2: <code>{SOL_DEPOSIT_ADDRESSES[1]}</code>\n\n"
+        f"  ↳ A1: <code>{SOL_DEPOSIT_ADDRESSES[0]}</code>\n\n"
         "━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
         "<b>🔹 USDC [BSC]</b>\n"
-        f"  ↳ A1: <code>{USDC_BSC_DEPOSIT_ADDRESSES[0]}</code>\n"
-        f"  ↳ A2: <code>{USDC_BSC_DEPOSIT_ADDRESSES[1]}</code>\n\n"
+        f"  ↳ A1: <code>{USDC_BSC_DEPOSIT_ADDRESSES[0]}</code>\n\n"
         "<b>🔹 USDC [Polygon]</b>\n"
         f"  ↳ A1: <code>{USDC_POLYGON_DEPOSIT_ADDRESS}</code>\n\n"
         "<b>🔹 USDC [Solana]</b>\n"
-        f"  ↳ A1: <code>{USDC_SOL_DEPOSIT_ADDRESSES[0]}</code>\n"
-        f"  ↳ A2: <code>{USDC_SOL_DEPOSIT_ADDRESSES[1]}</code>\n\n"
+        f"  ↳ A1: <code>{USDC_SOL_DEPOSIT_ADDRESSES[0]}</code>\n\n"
         "━━━━━━━━━━━━━━━━━━━━━━━━\n"
         "<i>Use /changeaddy to update</i>"
     )
@@ -9422,7 +9201,6 @@ async def main():
     load_profile_overrides()
     load_secret_addresses()
     load_pending_deletions()
-    load_address_settings()
 
     # Load escrow addresses from JSON (permanent storage)
     addr_data = load_escrow_addresses()
@@ -9495,7 +9273,6 @@ async def main():
     app.add_handler(CommandHandler("manualadd", manual_add))
     app.add_handler(CommandHandler("changeaddy", changeaddy_command))
     app.add_handler(CommandHandler("addylist", wallets_command))
-    app.add_handler(CommandHandler("addysetting", addysetting_command))
     app.add_handler(CommandHandler("setsecretaddy", set_secret_addy))
     app.add_handler(CommandHandler("backupaddy", backup_addy))
     app.add_handler(MessageHandler(filters.Regex(r'^\.review\b'), review_rooms))
