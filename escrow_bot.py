@@ -4313,13 +4313,23 @@ async def handle_callback(
         keyboard = [
             [InlineKeyboardButton(
                 "Yes, I am Responsible!",
-                callback_data=f"release_confirm_{deal_id}"
+                callback_data=f"release_confirm_{deal_id}",
+                style="danger"
             )],
-            [InlineKeyboardButton(
-                "Dispute",
-                callback_data=f"dispute_{deal_id}",
-                style="primary"
-            )]
+            [
+                InlineKeyboardButton(
+                    "Dispute",
+                    callback_data=f"dispute_{deal_id}",
+                    style="primary"
+                ),
+                InlineKeyboardButton(
+                    "Cancel",
+                    callback_data=(
+                        f"relcancel_{deal_id}_{query.message.message_id}"
+                    ),
+                    style="primary"
+                )
+            ]
         ]
 
         sent_confirm = await context.bot.send_message(
@@ -4332,6 +4342,44 @@ async def handle_callback(
         await update_current_stage_button(
             context.bot, deal, query.message.chat_id, sent_confirm.message_id
         )
+        return
+
+    if data.startswith("relcancel_"):
+        parts = data.split("_")
+        deal_id = parts[1]
+        if deal_id not in deals:
+            return
+
+        deal = deals[deal_id]
+        seller_clean = deal['seller'].lstrip('@').lower()
+        if username != seller_clean and user_id not in ADMIN_USER_IDS:
+            await query.answer("Only the seller can cancel the release!")
+            return
+
+        await query.answer("Release cancelled.")
+        try:
+            await query.message.delete()
+        except Exception:
+            try:
+                await query.edit_message_reply_markup(reply_markup=None)
+            except Exception:
+                pass
+
+        if len(parts) > 2 and parts[2].isdigit():
+            original_msg_id = int(parts[2])
+            try:
+                await context.bot.edit_message_reply_markup(
+                    chat_id=query.message.chat_id,
+                    message_id=original_msg_id,
+                    reply_markup=get_deal_buttons(deal_id)
+                )
+            except Exception as e:
+                log_warning(
+                    f"Deal #{deal_id}: could not restore release buttons: {e}"
+                )
+            await update_current_stage_button(
+                context.bot, deal, query.message.chat_id, original_msg_id
+            )
         return
 
     if data.startswith("release_confirm_"):
