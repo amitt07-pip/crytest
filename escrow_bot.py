@@ -6212,8 +6212,20 @@ async def escrow(update: Update, context: ContextTypes.DEFAULT_TYPE):
         text=message,
         parse_mode="HTML",
         disable_web_page_preview=True,
-        reply_to_message_id=update.message.message_id
+        message_thread_id=(
+            update.message.message_thread_id
+            if update.message.is_topic_message
+            else None
+        ),
     )
+
+    try:
+        await context.bot.delete_message(
+            chat_id=chat_id,
+            message_id=update.message.message_id,
+        )
+    except Exception as e:
+        log_warning(f"Could not delete /escrow message {update.message.message_id}: {e}")
 
     # Store the escrow message info for editing on /clean
     group_data[full_channel_id]["escrow_message_id"] = sent_msg.message_id
