@@ -6072,7 +6072,7 @@ async def escrow(update: Update, context: ContextTypes.DEFAULT_TYPE):
         
         # No free rooms - check if we can create a new one
         missing_room = None
-        for i in range(1, 21):
+        for i in range(1, 51):
             if str(i) not in rooms:
                 missing_room = i
                 break
@@ -6175,7 +6175,7 @@ async def escrow(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def setup_rooms(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Admin command to create all 20 escrow rooms. Also checks for deleted groups and recreates them."""
+    """Admin command to create all 50 escrow rooms. Also checks for deleted groups and recreates them."""
     global userbot_client
     user_id = update.effective_user.id
     chat_id = update.effective_chat.id
@@ -6190,7 +6190,7 @@ async def setup_rooms(update: Update, context: ContextTypes.DEFAULT_TYPE):
         chat_id=chat_id,
         text=(
             "<b>🔧 Setup Rooms</b>\n\n"
-            "🔄 Verifying rooms <b>0</b>/20..."
+            "🔄 Verifying rooms <b>0</b>/50..."
         ),
         parse_mode="HTML"
     )
@@ -6205,7 +6205,7 @@ async def setup_rooms(update: Update, context: ContextTypes.DEFAULT_TYPE):
     verified_count = 0
     rooms_to_recreate = []
     rooms_to_create = []
-    for room_number in range(1, 21):
+    for room_number in range(1, 51):
         room_key = str(room_number)
         expected_title = f"Crypto India Escrow Room {room_number}"
 
@@ -6216,7 +6216,7 @@ async def setup_rooms(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     message_id=status_msg.message_id,
                     text=(
                         f"<b>🔧 Setup Rooms</b>\n\n"
-                        f"🔍 Verifying room <b>{room_number}</b>/20..."
+                        f"🔍 Verifying room <b>{room_number}</b>/50..."
                     ),
                     parse_mode="HTML"
                 )
@@ -6366,12 +6366,12 @@ async def mark_active(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if user_id not in ADMIN_USER_IDS:
         return
 
-    # Reject if all 20 rooms are active with no gaps
-    all_active = all(str(n) in rooms for n in range(1, 21))
+    # Reject if all 50 rooms are active with no gaps
+    all_active = all(str(n) in rooms for n in range(1, 51))
     if all_active:
         await update.message.reply_text(
             "<b>📌 Mark Active</b>\n\n"
-            "❌ All 20 rooms (1-20) are already active. No slots available.",
+            "❌ All 50 rooms (1-50) are already active. No slots available.",
             parse_mode="HTML"
         )
         return
@@ -7222,7 +7222,7 @@ async def delete_all_rooms(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"<b>📊 Results:</b>\n"
         f"└ 🏠 Rooms Deleted: <b>{room_count}</b>\n\n"
         f"<i>Old rooms will no longer be used for escrow.</i>\n\n"
-        f"💡 Use /newrooms to create 20 new escrow rooms.",
+        f"💡 Use /newrooms to create 50 new escrow rooms.",
         parse_mode="HTML"
     )
     log_info(f"All {room_count} rooms deleted by admin {user_id}")
@@ -7306,7 +7306,7 @@ async def delete_rooms(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def create_new_rooms(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Create 20 new escrow rooms. Clears existing rooms and creates fresh ones."""
+    """Create 50 new escrow rooms. Clears existing rooms and creates fresh ones."""
     global userbot_client, rooms
 
     user_id = update.effective_user.id
@@ -7320,7 +7320,7 @@ async def create_new_rooms(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     status_msg = await update.message.reply_text(
         "<b>🏗️ New Rooms</b>\n\n"
-        "🔄 Creating room <b>0</b>/20...",
+        "🔄 Creating room <b>0</b>/50...",
         parse_mode="HTML"
     )
 
@@ -7339,7 +7339,7 @@ async def create_new_rooms(update: Update, context: ContextTypes.DEFAULT_TYPE):
     created_count = 0
     failed_count = 0
 
-    for room_number in range(1, 21):
+    for room_number in range(1, 51):
         # Update progress every 5 rooms
         if room_number % 5 == 1:
             try:
@@ -7348,7 +7348,7 @@ async def create_new_rooms(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     message_id=status_msg.message_id,
                     text=(
                         f"<b>🏗️ New Rooms</b>\n\n"
-                        f"🔄 Creating room <b>{room_number}</b>/20..."
+                        f"🔄 Creating room <b>{room_number}</b>/50..."
                     ),
                     parse_mode="HTML"
                 )
@@ -8982,7 +8982,7 @@ async def cmd_list(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "├ .delete_rooms - Delete all Telegram groups\n"
         "├ /markactive [chat_id] - Register group as room\n"
         "├ /markinactive [chat_id] - Remove room from pool\n"
-        "├ .newrooms - Create 20 new rooms\n"
+        "├ .newrooms - Create 50 new rooms\n"
         "├ .setup_rooms - Initialize room pool\n"
         "├ /changeaddy - Change escrow address\n"
         "├ /addylist - View all escrow addresses\n"
